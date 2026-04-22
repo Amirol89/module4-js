@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chuck Norris Joke Search</title>
+  <style>
+    article {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Search Chuck Norris Jokes</h1>
+
+  <form id="searchForm">
+    <input id="query" type="text" placeholder="Enter search term">
+    <input type="submit" value="Search">
+  </form>
+
+  <div id="results"></div>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('query');
+    const resultsDiv = document.getElementById('results');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const value = input.value.trim();
+
+      if (!value) {
+        console.log("Input is empty.");
+        return;
+      }
+
+      fetch(`https://api.chucknorris.io/jokes/search?query=${value}`)
+        .then(response => response.json())
+        .then(data => {
+          console.log(data);
+
+          // Clear old results
+          resultsDiv.innerHTML = '';
+
+          data.result.forEach(joke => {
+
+            const article = document.createElement('article');
+            const p = document.createElement('p');
+
+            p.textContent = joke.value;
+
+            article.appendChild(p);
+            resultsDiv.appendChild(article);
+          });
+        })
+        .catch(error => {
+          console.error("Error fetching jokes:", error);
+        });
+    });
+  </script>
+
+</body>
+</html>

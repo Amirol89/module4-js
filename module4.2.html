@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TVMaze Search App</title>
+</head>
+<body>
+
+  <h1>Search TV Series</h1>
+
+  <form id="searchForm">
+    <input id="query" type="text" placeholder="Enter TV show">
+    <input type="submit" value="Search">
+  </form>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('query');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault(); // prevent page reload
+
+      const value = input.value.trim();
+
+      if (value === "") {
+        console.log("Input is empty.");
+        return;
+      }
+
+      fetch(`https://api.tvmaze.com/search/shows?q=${value}`)
+        .then(response => response.json())
+        .then(data => {
+          console.log("Full result:");
+          console.log(data);
+
+          // Optional: print just show names
+          console.log("Show names:");
+          data.forEach(item => {
+            console.log(item.show.name);
+          });
+        })
+        .catch(error => {
+          console.error("Error:", error);
+        });
+    });
+  </script>
+
+</body>
+</html>

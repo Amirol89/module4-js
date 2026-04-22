@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TVMaze Search App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    article {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    img {
+      max-width: 200px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Search TV Series</h1>
+
+  <form id="searchForm">
+    <input id="query" type="text" placeholder="Enter TV show">
+    <input type="submit" value="Search">
+  </form>
+
+  <!-- Results container -->
+  <div id="results"></div>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('query');
+    const resultsDiv = document.getElementById('results');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const value = input.value.trim();
+
+      if (!value) {
+        console.log("Input is empty.");
+        return;
+      }
+
+      fetch(`https://api.tvmaze.com/search/shows?q=${value}`)
+        .then(response => response.json())
+        .then(data => {
+          console.log(data);
+
+          // Clear previous results
+          resultsDiv.innerHTML = '';
+
+          data.forEach(tvShow => {
+
+            const show = tvShow.show;
+
+            // Create elements
+            const article = document.createElement('article');
+
+            const title = document.createElement('h2');
+            title.textContent = show.name;
+
+            const link = document.createElement('a');
+            link.href = show.url;
+            link.textContent = "View details";
+            link.target = "_blank";
+
+            const img = document.createElement('img');
+            img.src = show.image?.medium || '';
+            img.alt = show.name;
+
+            const summary = document.createElement('div');
+            summary.innerHTML = show.summary || "No summary available.";
+
+            // Append elements to article
+            article.appendChild(title);
+            article.appendChild(link);
+            article.appendChild(img);
+            article.appendChild(summary);
+
+            // Append article to results
+            resultsDiv.appendChild(article);
+          });
+        })
+        .catch(error => {
+          console.error("Error fetching data:", error);
+        });
+    });
+  </script>
+
+</body>
+</html>
